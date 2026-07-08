@@ -1,5 +1,9 @@
 package com.example.demo.exception;
 
+import com.example.demo.auth.exception.ResetPasswordTokenExpiredException;
+import com.example.demo.auth.exception.ResetPasswordTokenInvalidException;
+import com.example.demo.auth.exception.TwoFactorCodeExpiredException;
+import com.example.demo.auth.exception.TwoFactorCodeInvalidException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
