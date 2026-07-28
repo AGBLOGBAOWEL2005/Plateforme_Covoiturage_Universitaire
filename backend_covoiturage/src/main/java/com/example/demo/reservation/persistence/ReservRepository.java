@@ -10,9 +10,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ReservRepository extends JpaRepository<Reservation,Long> {
-    Optional<Reservation> findByPassagerAndTrajet(
+    Optional<Reservation> findByPassagerAndTrajetAndStatutReservationIn(
             Utilisateur passager,
-            Trajet trajet);
+            Trajet trajet,
+            List<StatutReservation> statuts
+    );
 
     List<Reservation> findByPassager(
             Utilisateur passager);

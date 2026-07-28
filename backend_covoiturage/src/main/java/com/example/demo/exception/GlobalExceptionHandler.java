@@ -67,4 +67,60 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
+    @ExceptionHandler(MailNonValideException.class)
+    public ResponseEntity<String> handleMailNonValide(MailNonValideException ex){
+        return  ResponseEntity
+                .status(HttpStatus.NOT_ACCEPTABLE)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ForbiddenOperationException.class)
+    public ResponseEntity<String> handleForbiddenOperation(ForbiddenOperationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<String> handleResourceNotFound(ResourceNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InsufficientPlacesException.class)
+    public ResponseEntity<String> handleInsufficientPlaces(InsufficientPlacesException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateMatriculeException.class)
+    public ResponseEntity<String> handleDuplicateMatricule(DuplicateMatriculeException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(NoVehicleException.class)
+    public ResponseEntity<String> handleNoVehicle(NoVehicleException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ReservationAlreadyExistsException.class)
+    public ResponseEntity<String> handleReservationAlreadyExists(ReservationAlreadyExistsException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ReservationAlreadyProcessedException.class)
+    public ResponseEntity<String> handleReservationAlreadyProcessed(ReservationAlreadyProcessedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+
 }

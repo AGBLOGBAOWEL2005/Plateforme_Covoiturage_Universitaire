@@ -1,7 +1,10 @@
 package com.example.demo.trajet.service;
 
+import com.example.demo.exception.NoVehicleException;
 import com.example.demo.exception.TrajetIntrouvableException;
 import com.example.demo.exception.UtilisateurIntrouvableException;
+import com.example.demo.notifications.model.NotificationType;
+import com.example.demo.notifications.service.NotificationService;
 import com.example.demo.trajet.dto.TrajetRequest;
 import com.example.demo.trajet.dto.TrajetResponse;
 import com.example.demo.trajet.model.StatutTrajet;
@@ -22,6 +25,7 @@ public class TrajetService {
     private final TrajetRepository trajetRepository;
     private final UserRepository userRepository;
     private final VehiculeRepository vehiculeRepository;
+    private final NotificationService notificationService;
 
     private TrajetResponse mapToResponse(Trajet trajet) {
         return TrajetResponse.builder()
@@ -52,7 +56,7 @@ public class TrajetService {
                 .orElseThrow(() -> new UtilisateurIntrouvableException("Conducteur introuvable"));
 
         if (vehiculeRepository.findByUtilisateurId(conducteur.getId()).isEmpty()) {
-            throw new RuntimeException("Impossible de créer un trajet sans véhicule enregistré.");
+            throw new NoVehicleException("Impossible de créer un trajet sans véhicule enregistré.");
         }
 
         Trajet trajet = Trajet.builder()
@@ -83,13 +87,25 @@ public class TrajetService {
         trajet.setStatutTrajet(request.getStatutTrajet() != null ? request.getStatutTrajet() : trajet.getStatutTrajet());
         trajet.setConducteur(conducteur);
 
-        return mapToResponse(trajetRepository.save(trajet));
+        Trajet savedTrajet = trajetRepository.save(trajet);
+
+        if (savedTrajet.getStatutTrajet() == StatutTrajet.ANNULE) {
+            notificationService.notifyTrajetChange(savedTrajet, NotificationType.TRAJET_CANCELLED, "Trajet annulé", "Le trajet a été annulé.");
+        } else if (savedTrajet.getStatutTrajet() == StatutTrajet.TERMINE) {
+            notificationService.notifyTrajetChange(savedTrajet, NotificationType.TRAJET_TERMINATED, "Trajet terminé", "Le trajet est maintenant terminé.");
+        } else {
+            notificationService.notifyTrajetChange(savedTrajet, NotificationType.TRAJET_MODIFIED, "Trajet modifié", "Le trajet a été modifié.");
+        }
+
+        return mapToResponse(savedTrajet);
     }
 
     public void deleteTrajet(Long id) {
         Trajet trajet = trajetRepository.findById(id)
                 .orElseThrow(() -> new TrajetIntrouvableException("Trajet introuvable"));
-        trajetRepository.delete(trajet);
+        trajet.setStatutTrajet(StatutTrajet.ANNULE);
+        trajetRepository.save(trajet);
+        notificationService.notifyTrajetChange(trajet, NotificationType.TRAJET_CANCELLED, "Trajet annulé", "Le trajet a été annulé.");
     }
 
     public List<TrajetResponse> getTrajetsByConducteur(Long conducteurId) {

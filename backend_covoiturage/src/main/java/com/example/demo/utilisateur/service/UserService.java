@@ -1,6 +1,8 @@
 package com.example.demo.utilisateur.service;
 
 import com.example.demo.auth.persistence.AuthRepository;
+import com.example.demo.exception.ForbiddenOperationException;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.exception.UtilisateurIntrouvableException;
 import com.example.demo.utilisateur.dto.UserRequest;
 import com.example.demo.utilisateur.dto.UserResponse;
@@ -44,14 +46,14 @@ public class UserService {
     private void ensureAdmin() {
         Utilisateur currentUser = getCurrentUser();
         if (!isAdmin(currentUser)) {
-            throw new RuntimeException("Seul un administrateur peut effectuer cette action.");
+            throw new ForbiddenOperationException("Seul un administrateur peut effectuer cette action.");
         }
     }
 
     private void ensureOwnerOrAdmin(Long targetUserId) {
         Utilisateur currentUser = getCurrentUser();
         if (!isAdmin(currentUser) && !currentUser.getId().equals(targetUserId)) {
-            throw new RuntimeException("Vous ne pouvez modifier ou supprimer que votre propre compte.");
+            throw new ForbiddenOperationException("Vous ne pouvez modifier ou supprimer que votre propre compte.");
         }
     }
 
@@ -151,12 +153,12 @@ public class UserService {
     public UserResponse updateProfilePhoto(MultipartFile file) {
         Utilisateur currentUser = getCurrentUser();
         if (file == null || file.isEmpty()) {
-            throw new RuntimeException("Veuillez sélectionner une image.");
+            throw new ResourceNotFoundException("Veuillez sélectionner une image.");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            throw new RuntimeException("Le fichier doit être une image.");
+            throw new ForbiddenOperationException("Le fichier doit être une image.");
         }
 
         try {
@@ -171,7 +173,7 @@ public class UserService {
             currentUser.setPhotoProfil("/uploads/profiles/" + fileName);
             return mapToResponse(userRepository.save(currentUser));
         } catch (IOException e) {
-            throw new RuntimeException("Impossible de télécharger la photo de profil.");
+            throw new ResourceNotFoundException("Impossible de télécharger la photo de profil.");
         }
     }
 }

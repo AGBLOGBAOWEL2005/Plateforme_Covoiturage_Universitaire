@@ -15,6 +15,7 @@ import com.example.demo.auth.persistence.AuthRepository;
 import com.example.demo.exception.CompteBloqueException;
 import com.example.demo.exception.EmailDejaUtiliseException;
 import com.example.demo.exception.IdentifiantsInvalidesException;
+import com.example.demo.exception.MailNonValideException;
 import com.example.demo.utilisateur.model.Role;
 import com.example.demo.utilisateur.model.Utilisateur;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,6 +49,11 @@ public class AuthService {
             throw new EmailDejaUtiliseException("Ce mail est déjà utilisé ");
         }
 
+        if (!request.getEmail().endsWith("@esmt.sn")) {
+            throw new MailNonValideException(
+                    "Seules les adresses @esmt.sn sont autorisées."
+            );
+        }
         Utilisateur nouvelUtilisateur = Utilisateur.builder()
                 .email(request.getEmail())
                 .nom(request.getNom())

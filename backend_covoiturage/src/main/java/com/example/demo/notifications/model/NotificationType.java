@@ -1,0 +1,12 @@
+package com.example.demo.notifications.model;
+
+public enum NotificationType {
+    RESERVATION_CREATED,
+    RESERVATION_CONFIRMED,
+    RESERVATION_REJECTED,
+    RESERVATION_MODIFIED,
+    RESERVATION_CANCELLED,
+    TRAJET_MODIFIED,
+    TRAJET_CANCELLED,
+    TRAJET_TERMINATED
+}

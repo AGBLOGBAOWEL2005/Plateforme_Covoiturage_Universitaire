@@ -53,6 +53,8 @@ public class SecurityConfig {
 
         http
 
+                .cors(Customizer.withDefaults())
+
                 // Désactive CSRF
                 .csrf(csrf -> csrf.disable())
 

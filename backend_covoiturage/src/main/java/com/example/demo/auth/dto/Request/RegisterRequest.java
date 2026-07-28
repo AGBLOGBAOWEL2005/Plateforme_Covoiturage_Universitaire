@@ -15,8 +15,12 @@ public class RegisterRequest {
     @NotBlank(message = "Le prénom est obligatoire")
     private String prenom;
 
-    @Email(message = "Adresse email invalide")
     @NotBlank(message = "L'email est obligatoire")
+    @Email(message = "Format d'email invalide")
+    @Pattern(
+            regexp = "^[A-Za-z0-9._%+-]+@esmt\\.sn$",
+            message = "Seules les adresses @esmt.sn sont autorisées."
+    )
     private String email;
 
     @Pattern(

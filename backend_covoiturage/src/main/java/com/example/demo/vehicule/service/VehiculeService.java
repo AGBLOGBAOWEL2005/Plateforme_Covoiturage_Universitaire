@@ -1,5 +1,8 @@
 package com.example.demo.vehicule.service;
 
+import com.example.demo.exception.DuplicateMatriculeException;
+import com.example.demo.exception.ResourceNotFoundException;
+import com.example.demo.exception.UtilisateurIntrouvableException;
 import com.example.demo.utilisateur.model.Utilisateur;
 import com.example.demo.utilisateur.persistence.UserRepository;
 import com.example.demo.vehicule.dto.VehiculeRequest;
@@ -30,10 +33,10 @@ public class VehiculeService {
 
     public VehiculeResponse createVehicule(VehiculeRequest request) {
         Utilisateur utilisateur = userRepository.findById(request.getUtilisateurId())
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+                .orElseThrow(() -> new UtilisateurIntrouvableException("Utilisateur non trouvé"));
 
         if (vehiculeRepository.findByMatricule(request.getMatricule()).isPresent()) {
-            throw new RuntimeException("Un véhicule avec cette matricule existe déjà");
+            throw new DuplicateMatriculeException("Un véhicule avec cette matricule existe déjà");
         }
 
         Vehicule nouveauVehicule = Vehicule.builder()
@@ -63,20 +66,20 @@ public class VehiculeService {
 
     public VehiculeResponse getVehiculeById(Long id) {
         Vehicule vehicule = vehiculeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Véhicule introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable"));
         return mapToResponse(vehicule);
     }
 
     public VehiculeResponse updateVehicule(Long id, VehiculeRequest request) {
         Vehicule vehicule = vehiculeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Véhicule introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable"));
 
         if (vehiculeRepository.findByMatricule(request.getMatricule()).filter(existing -> !existing.getId().equals(id)).isPresent()) {
-            throw new RuntimeException("Un véhicule avec cette matricule existe déjà");
+            throw new DuplicateMatriculeException("Un véhicule avec cette matricule existe déjà");
         }
 
         Utilisateur utilisateur = userRepository.findById(request.getUtilisateurId())
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new UtilisateurIntrouvableException("Utilisateur introuvable"));
 
         vehicule.setMarque(request.getMarque());
         vehicule.setModele(request.getModele());
@@ -89,7 +92,7 @@ public class VehiculeService {
 
     public void deleteVehicule(Long id) {
         Vehicule vehicule = vehiculeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Véhicule introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable"));
         vehiculeRepository.delete(vehicule);
     }
 }
