@@ -1,0 +1,56 @@
+# Pipeline CI - API de covoiturage (Java 17, Spring Boot, PostgreSQL)
+# A chaque push : compilation -> tests (avec une vraie base PostgreSQL) -> construction du .jar
+
+image: maven:3.9-eclipse-temurin-17
+
+stages:
+  - build
+  - test
+  - package
+
+variables:
+  # Le code Maven est dans le sous-dossier backend_covoiturage/
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  # Base PostgreSQL temporaire, creee pour les tests puis supprimee
+  POSTGRES_DB: covoiturage_test
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+  DB_URL: "jdbc:postgresql://postgres:5432/covoiturage_test"
+  DB_USERNAME: postgres
+  DB_PASSWORD: postgres
+  # Cle factice reservee aux tests (la vraie cle n'est jamais dans le depot)
+  JWT_SECRET: "cle-de-test-ci-uniquement-0123456789abcdef"
+
+# Garde les dependances Maven entre deux pipelines (plus rapide)
+cache:
+  key: maven
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  script:
+    - cd backend_covoiturage
+    - mvn -B compile
+
+test:
+  stage: test
+  services:
+    - postgres:16-alpine
+  script:
+    - cd backend_covoiturage
+    - mvn -B test
+  artifacts:
+    when: always
+    reports:
+      junit: backend_covoiturage/target/surefire-reports/TEST-*.xml
+
+package:
+  stage: package
+  script:
+    - cd backend_covoiturage
+    - mvn -B package -DskipTests
+  artifacts:
+    paths:
+      - backend_covoiturage/target/*.jar
+    expire_in: 1 week

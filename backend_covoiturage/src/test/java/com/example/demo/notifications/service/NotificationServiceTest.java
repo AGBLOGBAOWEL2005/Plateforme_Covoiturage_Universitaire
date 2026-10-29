@@ -1,7 +1,6 @@
 package com.example.demo.notifications.service;
 
 import com.example.demo.auth.service.MailService;
-import com.example.demo.message.service.MessageService;
 import com.example.demo.notifications.model.Notification;
 import com.example.demo.notifications.model.NotificationType;
 import com.example.demo.notifications.persistence.NotificationRepository;

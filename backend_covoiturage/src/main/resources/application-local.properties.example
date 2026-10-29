@@ -1,0 +1,12 @@
+# Copier ce fichier en "application-local.properties" (meme dossier) et remplir les valeurs.
+# Ce fichier-la est ignore par Git : les secrets ne partent jamais sur GitHub ou GitLab.
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/esmt_covoiturage_db
+spring.datasource.username=postgres
+spring.datasource.password=VOTRE_MOT_DE_PASSE_POSTGRES
+
+# Au moins 32 caracteres aleatoires (HS256)
+jwt.secret=REMPLACER_PAR_UNE_CLE_ALEATOIRE_DE_32_CARACTERES_MINIMUM
+
+spring.mail.username=votre.adresse@gmail.com
+spring.mail.password=VOTRE_MOT_DE_PASSE_D_APPLICATION_GMAIL
