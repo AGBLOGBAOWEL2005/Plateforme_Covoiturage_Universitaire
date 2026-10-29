@@ -47,7 +47,7 @@ public class Utilisateur {
 
     @Builder.Default
     @Column(name = "two_factor_enabled", nullable = false)
-    private boolean twoFactorEnabled = true;
+    private boolean twoFactorEnabled = false;
 
     @Column(name = "two_factor_code")
     private String twoFactorCode;
