@@ -1,0 +1,67 @@
+# Pipeline CI - API de covoiturage (Java 17, Spring Boot, PostgreSQL)
+# A chaque push : compilation -> tests (avec une vraie base PostgreSQL) -> construction du .jar
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    # Le code Maven est dans le sous-dossier backend_covoiturage/
+    defaults:
+      run:
+        working-directory: backend_covoiturage
+
+    # Base PostgreSQL temporaire, creee pour les tests puis supprimee
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: covoiturage_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/covoiturage_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      # Cle factice reservee aux tests (la vraie cle n'est jamais dans le depot)
+      JWT_SECRET: cle-de-test-ci-uniquement-0123456789abcdef
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend_covoiturage/pom.xml
+
+      - name: Compiler
+        run: mvn -B compile
+
+      - name: Lancer les tests
+        run: mvn -B test
+
+      - name: Construire le .jar
+        run: mvn -B package -DskipTests
+
+      - name: Publier le .jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: covoiturage-api
+          path: backend_covoiturage/target/*.jar
