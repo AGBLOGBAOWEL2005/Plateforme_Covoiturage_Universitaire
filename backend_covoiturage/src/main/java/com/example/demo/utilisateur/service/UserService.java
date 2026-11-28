@@ -70,6 +70,14 @@ public class UserService {
                 .build();
     }
 
+    public UserResponse updateOwnProfile(com.example.demo.utilisateur.dto.ProfileUpdateRequest request) {
+        Utilisateur user = getCurrentUser();
+        user.setNom(request.nom());
+        user.setPrenom(request.prenom());
+        user.setTelephone(request.telephone());
+        return mapToResponse(userRepository.save(user));
+    }
+
     public UserResponse getCurrentUserProfile() {
         return mapToResponse(getCurrentUser());
     }

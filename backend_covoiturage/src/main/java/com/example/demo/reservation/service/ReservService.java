@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@org.springframework.transaction.annotation.Transactional
 public class ReservService {
     private final ReservRepository reservRepository;
     private final TrajetRepository trajetRepository;
@@ -53,9 +54,12 @@ public class ReservService {
 
     public ReservResponse createReservation(ReservRequest request) {
         Utilisateur passager = getCurrentUser();
-        Trajet trajet = trajetRepository.findById(request.getTrajetId())
+        Trajet trajet = trajetRepository.findForUpdate(request.getTrajetId())
                 .orElseThrow(() -> new TrajetIntrouvableException("Trajet introuvable"));
 
+        if (trajet.getStatutTrajet() != com.example.demo.trajet.model.StatutTrajet.PLANIFIE) {
+            throw new ForbiddenOperationException("Ce trajet n’est plus ouvert aux réservations.");
+        }
         if (trajet.getConducteur().getId().equals(passager.getId())) {
             throw new ForbiddenOperationException("Vous ne pouvez pas réserver votre propre trajet.");
         }

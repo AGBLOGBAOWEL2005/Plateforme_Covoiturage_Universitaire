@@ -19,8 +19,8 @@ public class TrajetController {
     private final TrajetService trajetService;
 
     @GetMapping
-    public ResponseEntity<List<TrajetResponse>> getAllTrajets() {
-        return ResponseEntity.ok(trajetService.getAllTrajets());
+    public ResponseEntity<List<TrajetResponse>> getAllTrajets(@RequestParam(required = false) String depart, @RequestParam(required = false) String arrivee) {
+        return ResponseEntity.ok(trajetService.getAllTrajets(depart, arrivee));
     }
 
     @GetMapping("/{id}")
@@ -36,6 +36,11 @@ public class TrajetController {
     @PutMapping("/{id}")
     public ResponseEntity<TrajetResponse> updateTrajet(@PathVariable Long id, @Valid @RequestBody TrajetRequest request) {
         return ResponseEntity.ok(trajetService.updateTrajet(id, request));
+    }
+
+    @PatchMapping("/{id}/statut")
+    public ResponseEntity<TrajetResponse> updateStatus(@PathVariable Long id, @RequestBody java.util.Map<String, com.example.demo.trajet.model.StatutTrajet> body) {
+        return ResponseEntity.ok(trajetService.updateStatus(id, body.get("statutTrajet")));
     }
 
     @DeleteMapping("/{id}")

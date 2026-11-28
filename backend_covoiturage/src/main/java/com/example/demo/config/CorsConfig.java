@@ -19,13 +19,7 @@ public class CorsConfig {
 
         config.setAllowCredentials(true);
 
-        config.setAllowedOrigins(List.of(
-                "http://localhost:5555",   // Flutter Web
-                "http://localhost:57778",   // Flutter toujours
-                "http://localhost:59039/",
-                "http://localhost:3000",   // React (si un jour)
-                "http://localhost:4200"    // Angular (si un jour)
-        ));
+        config.setAllowedOriginPatterns(List.of("http://localhost:[*]", "http://127.0.0.1:[*]"));
 
         config.setAllowedHeaders(List.of("*"));
 

@@ -11,6 +11,16 @@ import org.springframework.web.bind.annotation.*;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<java.util.Map<String,String>> handleValidation(org.springframework.web.bind.MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream().map(e -> e.getField() + ": " + e.getDefaultMessage()).collect(java.util.stream.Collectors.joining(" ; "));
+        return ResponseEntity.badRequest().body(java.util.Map.of("message",message));
+    }
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<java.util.Map<String,String>> handleConflict(org.springframework.dao.DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(java.util.Map.of("message", "Conflit de données ou enregistrement déjà existant."));
+    }
+
     @ExceptionHandler(EmailDejaUtiliseException.class)
     public ResponseEntity<String> handleEmailDejaUtilise(
             EmailDejaUtiliseException ex) {

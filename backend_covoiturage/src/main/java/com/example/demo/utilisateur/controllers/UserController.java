@@ -25,8 +25,8 @@ public class UserController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UserResponse> updateOwnProfile(@Valid @RequestBody UserRequest request) {
-        return ResponseEntity.ok(userService.updateUser(userService.getCurrentUserProfile().getId(), request));
+    public ResponseEntity<UserResponse> updateOwnProfile(@Valid @RequestBody com.example.demo.utilisateur.dto.ProfileUpdateRequest request) {
+        return ResponseEntity.ok(userService.updateOwnProfile(request));
     }
 
     @DeleteMapping("/me")

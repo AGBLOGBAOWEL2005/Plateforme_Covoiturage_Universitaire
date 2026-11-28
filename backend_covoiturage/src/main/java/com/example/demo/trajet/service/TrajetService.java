@@ -41,6 +41,32 @@ public class TrajetService {
                 .build();
     }
 
+    private void ensureOwner(Long id) {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        var user = userRepository.findById(id).orElseThrow(() -> new UtilisateurIntrouvableException("Utilisateur introuvable"));
+        if (!user.getEmail().equals(auth.getName()) && auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN")))
+            throw new com.example.demo.exception.ForbiddenOperationException("Action réservée au conducteur.");
+    }
+    public List<TrajetResponse> getAllTrajets(String depart, String arrivee) {
+        return getAllTrajets().stream().filter(t -> matches(t.getPointDepart(), depart) && matches(t.getPointArrivee(), arrivee)).toList();
+    }
+    private boolean matches(String value, String query) {
+        return query == null || query.isBlank() || value.toLowerCase(java.util.Locale.ROOT).contains(query.trim().toLowerCase(java.util.Locale.ROOT));
+    }
+    @org.springframework.transaction.annotation.Transactional
+    public TrajetResponse updateStatus(Long id, StatutTrajet status) {
+        Trajet t = trajetRepository.findById(id).orElseThrow(() -> new TrajetIntrouvableException("Trajet introuvable"));
+        ensureOwner(t.getConducteur().getId());
+        StatutTrajet old = t.getStatutTrajet();
+        if (status == old) return mapToResponse(t);
+        if (status == null || !(old == StatutTrajet.PLANIFIE && (status == StatutTrajet.EN_COURS || status == StatutTrajet.ANNULE) || old == StatutTrajet.EN_COURS && (status == StatutTrajet.TERMINE || status == StatutTrajet.ANNULE)))
+            throw new com.example.demo.exception.ForbiddenOperationException("Transition de statut invalide.");
+        t.setStatutTrajet(status);
+        trajetRepository.save(t);
+        var type = status == StatutTrajet.ANNULE ? NotificationType.TRAJET_CANCELLED : status == StatutTrajet.TERMINE ? NotificationType.TRAJET_TERMINATED : NotificationType.TRAJET_MODIFIED;
+        notificationService.notifyTrajetChange(t, type, "Statut du trajet", "Nouveau statut : " + status);
+        return mapToResponse(t);
+    }
     public List<TrajetResponse> getAllTrajets() {
         return trajetRepository.findAll().stream().map(this::mapToResponse).toList();
     }
@@ -52,6 +78,7 @@ public class TrajetService {
     }
 
     public TrajetResponse createTrajet(TrajetRequest request) {
+        ensureOwner(request.getConducteurId());
         Utilisateur conducteur = userRepository.findById(request.getConducteurId())
                 .orElseThrow(() -> new UtilisateurIntrouvableException("Conducteur introuvable"));
 
@@ -79,6 +106,9 @@ public class TrajetService {
         Utilisateur conducteur = userRepository.findById(request.getConducteurId())
                 .orElseThrow(() -> new UtilisateurIntrouvableException("Conducteur introuvable"));
 
+        ensureOwner(trajet.getConducteur().getId());
+        ensureOwner(request.getConducteurId());
+        if (!trajet.getConducteur().getId().equals(request.getConducteurId())) throw new com.example.demo.exception.ForbiddenOperationException("Changement de conducteur interdit.");
         trajet.setPointDepart(request.getPointDepart());
         trajet.setPointArrivee(request.getPointArrivee());
         trajet.setDateDepart(request.getDateDepart());
@@ -103,6 +133,7 @@ public class TrajetService {
     public void deleteTrajet(Long id) {
         Trajet trajet = trajetRepository.findById(id)
                 .orElseThrow(() -> new TrajetIntrouvableException("Trajet introuvable"));
+        ensureOwner(trajet.getConducteur().getId());
         trajet.setStatutTrajet(StatutTrajet.ANNULE);
         trajetRepository.save(trajet);
         notificationService.notifyTrajetChange(trajet, NotificationType.TRAJET_CANCELLED, "Trajet annulé", "Le trajet a été annulé.");
